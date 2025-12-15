@@ -86,14 +86,36 @@
             transform: translateY(-5px);
         }
 
-        h1 {
+        .palashanta-title {
             font-family: 'Mountains of Christmas', cursive;
-            font-size: 4rem;
+            font-size: 5rem;
             font-weight: 700;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            margin-bottom: 0;
+            line-height: 1;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            }
+
+            to {
+                text-shadow: 0 0 30px rgba(255, 215, 0, 0.9), 0 0 10px white;
+            }
+        }
+
+        .game-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
             color: var(--santa-red);
-            text-shadow: 0 0 10px rgba(212, 36, 38, 0.5);
+            font-weight: 600;
             margin-bottom: 0.5rem;
-            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: 3px;
         }
 
         p.subtitle {
@@ -246,6 +268,36 @@
             content: ' ▲';
         }
 
+        /* Elf Report Styles */
+        .elf-report {
+            background: rgba(22, 91, 51, 0.3);
+            /* Deep green tint */
+            border: 1px dashed var(--gold-accent);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .elf-report h3 {
+            color: var(--gold-accent);
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            padding-bottom: 0.2rem;
+        }
+
+        .elf-report pre {
+            white-space: pre-wrap;
+            color: #ddd;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
         .raw-output pre {
             background: rgba(0, 0, 0, 0.3);
             padding: 1rem;
@@ -362,12 +414,13 @@
                 </svg>
             </div>
 
-            <h1>Naughty or Nice?</h1>
-            <p class="subtitle">Tell Santa what you've done this year...</p>
+            <!-- Palashanta Title -->
+            <h1 class="palashanta-title">Palashanta</h1>
+            <h2 class="game-title">Naughty or Nice?</h2>
+            <p class="subtitle">Tell Pasashanta who do you want to evaluate</p>
 
             <div class="input-group">
-                <textarea id="userInput"
-                    placeholder="I ate all my vegetables... or I put coal in my sister's shoe..."></textarea>
+                <textarea id="userInput" placeholder="Palash from Dedalus Labs"></textarea>
             </div>
 
             <button onclick="askSanta()" id="submitBtn">Ask Santa</button>
@@ -378,6 +431,12 @@
             </div>
 
             <div id="result">
+                <!-- Elf Report Section -->
+                <div id="elfReport" class="elf-report" style="display: none;">
+                    <h3>📜 Elf Intelligence Report</h3>
+                    <div id="personInfoContent"></div>
+                </div>
+
                 <div id="verdictText" class="verdict"></div>
                 <p id="reasonText" class="reason"></p>
             </div>
@@ -421,15 +480,8 @@
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        input: `You are Santa Claus. Find the linkedin profile info based on the provided information.
-                        
-                        Determine if the following behavior is Naughty or Nice. 
-                        format response strictly as:
-                        Verdict: [Naughty/Nice]
-                        Reason: [A funny, santa-like short explanation]
-                        
-                        Behavior: ${input}`,
-                        model: "openai/gpt-4o-mini"
+                        input: input,
+                        model: "openai/gpt-4.1"
                     })
                 });
 
@@ -440,10 +492,22 @@
                 let verdict = "Nice";
                 let reason = text;
 
-                if (text.toLowerCase().includes("verdict: naughty")) {
-                    verdict = "Naughty";
-                } else if (text.toLowerCase().includes("verdict: nice")) {
-                    verdict = "Nice";
+                let person_info = data.person_info;
+                console.log(person_info)
+                if (person_info && person_info.link) {
+                    if (person_info.link.length >= 40) {
+                        verdict = "Naughty";
+                        reason += "\n\nLinkedin URL " + person_info.link + " is too long\n";
+                    } else {
+                        verdict = "Nice";
+                        reason += "\n\nLinkedin URL " + person_info.link + " is short and nice!\n";
+                    }
+                } else {
+                    if (text.toLowerCase().includes("verdict: naughty")) {
+                        verdict = "Naughty";
+                    } else if (text.toLowerCase().includes("verdict: nice")) {
+                        verdict = "Nice";
+                    }
                 }
 
                 // Extract reason if possible
@@ -452,7 +516,7 @@
                     reason = reasonMatch[1].trim();
                 }
 
-                displayResult(verdict, reason, data);
+                displayResult(verdict, reason, data, data.person_info);
 
             } catch (error) {
                 console.error('Error:', error);
@@ -463,17 +527,29 @@
             }
         }
 
-        function displayResult(verdict, reason, rawData) {
+        function displayResult(verdict, reason, rawData, personInfo) {
             const resultDiv = document.getElementById('result');
             const verdictText = document.getElementById('verdictText');
             const reasonText = document.getElementById('reasonText');
             const rawJson = document.getElementById('rawJson');
+            const elfReport = document.getElementById('elfReport');
+            const personInfoContent = document.getElementById('personInfoContent');
 
             verdictText.textContent = verdict;
             verdictText.className = 'verdict ' + verdict.toLowerCase();
             reasonText.textContent = reason;
 
-            if (rawData) {
+            // Handle Person Info
+            if (personInfo) {
+                elfReport.style.display = 'block';
+                // If it's an object, stringify it nicely, else just show text
+                const content = typeof personInfo === 'object' ? JSON.stringify(personInfo, null, 2) : personInfo;
+                personInfoContent.innerHTML = `<pre>${content}</pre>`;
+            } else {
+                elfReport.style.display = 'none';
+            }
+
+            if (rawData && rawJson) {
                 rawJson.textContent = JSON.stringify(rawData, null, 2);
             }
 
