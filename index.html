@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa's Naughty or Nice List</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --santa-red: #D42426;
+            --deep-green: #165B33;
+            --snow-white: #F0F4F7;
+            --gold-accent: #FFD700;
+            --dark-bg: #0B0F19;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            background-image: radial-gradient(circle at 50% 50%, #1a253a 0%, #0B0F19 100%);
+            color: var(--snow-white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Snowfall Animation */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #fff;
+            font-size: 1em;
+            font-family: Arial;
+            text-shadow: 0 0 1px #000;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            z-index: 0;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh);
+            }
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--santa-red);
+            text-shadow: 0 0 10px rgba(212, 36, 38, 0.5);
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: white;
+            resize: none;
+            height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--gold-accent);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--santa-red), #A01012);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 36, 38, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(212, 36, 38, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Result Section */
+        #result {
+            margin-top: 2rem;
+            min-height: 100px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .verdict {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .verdict.nice {
+            color: var(--deep-green);
+            text-shadow: 0 0 10px rgba(47, 82, 51, 0.5);
+        }
+
+        .verdict.naughty {
+            color: var(--santa-red);
+            text-shadow: 0 0 10px rgba(212, 36, 38, 0.5);
+        }
+
+        .reason {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Loading Spinner */
+        #loading {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--gold-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Raw Output Styles */
+        .raw-output {
+            margin-top: 2rem;
+            text-align: left;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 1rem;
+        }
+
+        .raw-output summary {
+            cursor: pointer;
+            color: var(--gold-accent);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            list-style: none;
+            /* Hide default triangle */
+        }
+
+        .raw-output summary::after {
+            content: ' ▼';
+            font-size: 0.8em;
+        }
+
+        .raw-output[open] summary::after {
+            content: ' ▲';
+        }
+
+        .raw-output pre {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            color: #ddd;
+            white-space: pre-wrap;
+        }
+
+        /* User Image Container */
+        .avatar-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--gold-accent);
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Santa Hat CSS Animation */
+        .santa-hat {
+            position: absolute;
+            top: -40px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.3));
+            animation: landOnHead 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: 0.5s;
+            opacity: 0;
+            transform-origin: bottom center;
+        }
+
+        @keyframes landOnHead {
+            0% {
+                transform: translateY(-50px) rotate(-20deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0) rotate(10deg);
+                opacity: 1;
+            }
+        }
+
+        /* Running Santa Animation */
+        .running-santa {
+            position: absolute;
+            top: 20%;
+            left: -100px;
+            font-size: 3rem;
+            animation: runAcross 8s linear infinite;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        @keyframes runAcross {
+            0% {
+                left: -100px;
+                transform: scaleX(1);
+            }
+
+            45% {
+                left: 45%;
+                transform: scaleX(1);
+            }
+
+            50% {
+                left: 50%;
+                transform: scaleX(1) rotate(5deg);
+            }
+
+            55% {
+                left: 55%;
+                transform: scaleX(1);
+            }
+
+            100% {
+                left: 110vw;
+                transform: scaleX(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Snowfall -->
+    <div id="snow-container"></div>
+
+    <!-- Flying Santa Decoration -->
+    <div class="running-santa">🎅🛷💨</div>
+
+    <div class="container">
+        <div class="card">
+            <div class="avatar-container">
+                <img src="https://media.licdn.com/dms/image/v2/D4E03AQGG3q9vLb2T5Q/profile-displayphoto-shrink_400_400/B4EZYHv6p.GgAk-/0/1743886724398?e=1767225600&v=beta&t=YAXjFL64YN50k7IYzhmVI32bYNOgWdRWGUhvgbeglxE"
+                    alt="User" class="avatar">
+                <!-- SVG Santa Hat -->
+                <svg class="santa-hat" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 80C10 80 20 50 50 30C70 15 85 20 85 20C85 20 75 50 55 60C35 70 10 80 10 80Z"
+                        fill="#D42426" /> <!-- Hat Body -->
+                    <circle cx="85" cy="20" r="10" fill="white" /> <!-- Pom Pom -->
+                    <rect x="5" y="75" width="60" height="15" rx="7" fill="white" /> <!-- Brim -->
+                </svg>
+            </div>
+
+            <h1>Naughty or Nice?</h1>
+            <p class="subtitle">Tell Santa what you've done this year...</p>
+
+            <div class="input-group">
+                <textarea id="userInput"
+                    placeholder="I ate all my vegetables... or I put coal in my sister's shoe..."></textarea>
+            </div>
+
+            <button onclick="askSanta()" id="submitBtn">Ask Santa</button>
+
+            <div id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; font-size: 0.9em;">Checking the list twice...</p>
+            </div>
+
+            <div id="result">
+                <div id="verdictText" class="verdict"></div>
+                <p id="reasonText" class="reason"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create snowflakes
+        const snowContainer = document.getElementById('snow-container');
+        const snowflakeCount = 50;
+
+        for (let i = 0; i < snowflakeCount; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            snowflake.style.opacity = Math.random();
+            snowflake.style.animationDelay = Math.random() * 5 + 's';
+            snowContainer.appendChild(snowflake);
+        }
+
+        async function askSanta() {
+            const input = document.getElementById('userInput').value;
+            if (!input.trim()) return;
+
+            const btn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const resultDiv = document.getElementById('result');
+
+            // Reset UI
+            resultDiv.style.display = 'none';
+            btn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        input: `You are Santa Claus. Find the linkedin profile info based on the provided information.
+                        
+                        Determine if the following behavior is Naughty or Nice. 
+                        format response strictly as:
+                        Verdict: [Naughty/Nice]
+                        Reason: [A funny, santa-like short explanation]
+                        
+                        Behavior: ${input}`,
+                        model: "openai/gpt-4o-mini"
+                    })
+                });
+
+                const data = await response.json();
+                const text = data.result;
+
+                // Parse response (simple parsing based on prompt structure)
+                let verdict = "Nice";
+                let reason = text;
+
+                if (text.toLowerCase().includes("verdict: naughty")) {
+                    verdict = "Naughty";
+                } else if (text.toLowerCase().includes("verdict: nice")) {
+                    verdict = "Nice";
+                }
+
+                // Extract reason if possible
+                const reasonMatch = text.match(/Reason:\s*(.*)/s);
+                if (reasonMatch) {
+                    reason = reasonMatch[1].trim();
+                }
+
+                displayResult(verdict, reason, data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                displayResult("Error", "Oh no! The elves are having trouble connecting to the North Pole currently.", { error: error.message });
+            } finally {
+                btn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResult(verdict, reason, rawData) {
+            const resultDiv = document.getElementById('result');
+            const verdictText = document.getElementById('verdictText');
+            const reasonText = document.getElementById('reasonText');
+            const rawJson = document.getElementById('rawJson');
+
+            verdictText.textContent = verdict;
+            verdictText.className = 'verdict ' + verdict.toLowerCase();
+            reasonText.textContent = reason;
+
+            if (rawData) {
+                rawJson.textContent = JSON.stringify(rawData, null, 2);
+            }
+
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+</html>
